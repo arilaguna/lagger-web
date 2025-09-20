@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LAGGER — Diagnóstico IA • Citas • Sobre Nosotros</title>
+  <meta name="description" content="App de una sola página para LAGGER: diagnóstico con IA, agendar citas y presentación del taller. Diseño llamativo con microinteracciones (HTML+CSS+JS)." />
+  <style>
+    :root{
+      /* Paleta LAGGER */
+      --bg:#0b0e13;
+      --panel:#121723;
+      --panel-2:#171d2a;
+      --text:#f1f4fa;
+      --muted:#9aa3b2;
+      --primary:#ff3b30; /* rojo punch */
+      --primary-600:#e53935;
+      --primary-700:#b71c1c;
+      --accent:#5fd3f3;
+      --ok:#2ecc71; --warn:#f39c12; --error:#e74c3c;
+      --shadow: rgba(0,0,0,.35);
+      --radius: 16px; --gap: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 80% -20%, #1f2430 0%, rgba(31,36,48,0) 60%),
+                  radial-gradient(900px 500px at -10% 20%, #19202d 0%, rgba(26,31,42,0) 60%),
+                  linear-gradient(180deg, #0a0d12, var(--bg));
+      overflow-x:hidden;
+    }
+    /* Glow mesh animated */
+    .glow{position:fixed; inset:auto -20% 40% -20%; height:60vh; pointer-events:none; filter: blur(60px); opacity:.35; z-index:0;
+      background: radial-gradient(40% 50% at 20% 30%, #ff3b3040, transparent 70%),
+                  radial-gradient(45% 55% at 80% 60%, #5fd3f340, transparent 70%);
+      animation: float 10s ease-in-out infinite alternate;
+    }
+    @keyframes float{to{transform:translateY(-30px)}}
+
+    header{ position:sticky; top:0; z-index:60; backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(13,16,22,.85), rgba(13,16,22,.55)); border-bottom:1px solid rgba(255,255,255,.06); }
+    .wrap{max-width:1200px; margin:0 auto; padding:14px 18px; position:relative; z-index:1}
+
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--primary),#ff725d);
+      box-shadow:0 6px 30px rgba(255,59,48,.35); position:relative}
+    .logo:after{content:""; position:absolute; inset:3px; border-radius:10px; background:linear-gradient(135deg,#1b2230,#0f141f)}
+    .brand h1{margin:0; font-size:20px; letter-spacing:.3px}
+
+    nav{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .tab{appearance:none; border:1px solid rgba(255,255,255,.08); background:var(--panel); color:var(--text);
+      padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; transition:transform .15s ease, box-shadow .2s ease}
+    .tab:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .tab[aria-current="page"]{background:var(--primary); border-color:transparent; box-shadow:0 10px 30px rgba(255,59,48,.35)}
+
+    /* HERO */
+    .hero{position:relative; z-index:1; padding:28px 18px 8px}
+    .hero-inner{max-width:1200px; margin:0 auto; display:grid; gap:18px; align-items:center}
+    @media(min-width:980px){.hero-inner{grid-template-columns:1.2fr .8fr}}
+    .hero h2{font-size: clamp(26px, 3.4vw, 42px); margin:0 0 6px}
+    .hero p{color:var(--muted); margin:0 0 10px}
+    .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px}
+    .btn{appearance:none; border:none; background:var(--primary); color:white; padding:12px 16px; font-weight:800; border-radius:14px; cursor:pointer; letter-spacing:.3px;
+      transition: transform .15s ease, box-shadow .2s ease}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 28px rgba(255,59,48,.35)}
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.14)}
+    .hero-ill{aspect-ratio:16/10; border-radius:18px; background:linear-gradient(135deg,#121723,#1a2231); border:1px solid rgba(255,255,255,.06);
+      box-shadow:0 18px 50px var(--shadow); position:relative; overflow:hidden}
+    .hero-ill:before{content:""; position:absolute; inset:-40% -20% auto -20%; height:130%; background:
+      radial-gradient(40% 50% at 20% 40%, #ff3b3026, transparent 70%),
+      radial-gradient(45% 55% at 70% 65%, #5fd3f326, transparent 70%);}
+    .hero-ill img{width:100%; height:100%; object-fit:cover; opacity:.9}
+
+    /* Layout principal */
+    main{padding: 10px 18px 24px}
+    .grid{display:grid; gap:var(--gap)}
+    @media(min-width:980px){.grid{grid-template-columns: 1.2fr .8fr}}
+
+    /* Cards con borde gradiente */
+    .card{position:relative; background:var(--panel); border-radius:var(--radius); box-shadow:0 14px 40px var(--shadow)}
+    .card:before{content:""; position:absolute; inset:0; padding:1px; border-radius:inherit; background:linear-gradient(135deg, #283246, rgba(255,255,255,.06), #283246);
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events:none}
+    .card>*{padding:18px 18px 0}
+    .card h2{margin:0 0 8px 0; font-size:18px}
+    .card .body{padding-bottom:16px}
+    .muted{color:var(--muted); font-size:14px}
+
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .row .field{flex:1 1 220px}
+    label{display:block; font-weight:700; font-size:14px; margin-bottom:6px}
+    input, select, textarea{width:100%; background:var(--panel-2); border:1px solid rgba(255,255,255,.08); color:var(--text); padding:10px 12px; border-radius:12px; outline:none}
+    textarea{min-height:92px; resize:vertical}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .btn.alt{background:var(--accent); color:#071018}
+
+    .hidden{display:none !important}
+    .result{background:#0f141d; border-top:1px solid rgba(255,255,255,.06); padding:14px 18px 18px}
+
+    .status{font-size:12px; padding:6px 10px; border-radius:999px; display:inline-block}
+    .ok{background:rgba(46, 204, 113,.15); color:#98e6b9}
+    .warn{background:rgba(243, 156, 18,.15); color:#f8d6a8}
+    .err{background:rgba(231, 76, 60,.15); color:#f7b0a6}
+
+    /* Aside resumen */
+    aside .card ul{list-style:none; padding-left:0}
+    aside .card li{margin:6px 0}
+
+    /* Ribbon de KPIs */
+    .ribbon{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 6px}
+    .chip{background:linear-gradient(180deg,#121723,#0d121b); border:1px solid rgba(255,255,255,.08); padding:10px 12px; border-radius:999px; text-align:center; font-weight:700; color:#e6ecf7}
+    .chip small{display:block; color:var(--muted); font-weight:600}
+    @media(max-width:680px){.ribbon{grid-template-columns:1fr}}
+
+    footer{padding:22px 18px; border-top:1px solid rgba(255,255,255,.06); color:var(--muted)}
+    small code{opacity:.8}
+
+    /* FAB (acciones rápidas móvil) */
+    .fab{position:fixed; right:14px; bottom:14px; display:flex; flex-direction:column; gap:10px; z-index:80}
+    .fab .btn{border-radius:999px; padding:12px 16px}
+
+    /* Aparición al hacer scroll */
+    .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s ease, transform .35s ease}
+    .reveal.show{opacity:1; transform:none}
+
+    /* Galería mosaico */
+    .gallery{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px}
+    .gallery img{width:100%; height:100%; object-fit:cover; border-radius:12px; aspect-ratio:16/10; background:#0c1119; border:1px solid rgba(255,255,255,.06)}
+    @media(max-width:820px){.gallery{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>LAGGER · Diagnóstico IA • Citas • Sobre Nosotros</h1>
+      </div>
+      <nav aria-label="Secciones">
+        <button class="tab" data-route="#/diagnostico">Diagnóstico</button>
+        <button class="tab" data-route="#/agendar">Agendar</button>
+        <button class="tab" data-route="#/faq">FAQ</button>
+        <button class="tab" data-route="#/nosotros">Sobre nosotros</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO llamativo -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h2>Atención inmediata, diagnóstico claro y citas en un clic</h2>
+        <p>Especialistas en <strong>clutch, frenos y aire</strong> para transporte pesado y ligero. Respuesta en &lt;5 min. Garantía escrita.</p>
+        <div class="cta">
+          <button class="btn" id="ctaDx">Diagnóstico rápido</button>
+          <button class="btn ghost" id="ctaAg">Agendar cita</button>
+        </div>
+        <div class="ribbon">
+          <div class="chip">&lt; 5 min<small>Tiempo de respuesta</small></div>
+          <div class="chip">+20%<small>Citas confirmadas</small></div>
+          <div class="chip">Garantía<small>Servicio profesional</small></div>
+        </div>
+      </div>
+      <div class="hero-ill">
+        <!-- Reemplaza con tu imagen de portada -->
+        <img src="HERO_IMG_URL" alt="LAGGER Taller — clutch, frenos y aire">
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap grid">
+    <!-- Columna principal -->
+    <section>
+      <!-- DIAGNÓSTICO -->
+      <article id="route-diagnostico" class="card reveal" aria-labelledby="tit-dx">
+        <h2 id="tit-dx">Diagnóstico rápido con IA</h2>
+        <div class="body">
+          <p class="muted">Cuéntanos qué notas en tu unidad. Te daremos una sugerencia de servicio con tiempo y rango de costo. *No sustituye la revisión física.*</p>
+          <form id="form-dx" autocomplete="on">
+            <div class="row">
+              <div class="field">
+                <label for="symptom">Síntoma principal</label>
+                <select id="symptom" name="symptom" required>
+                  <option value="">Selecciona…</option>
+                  <option>Ruido al frenar</option>
+                  <option>Vibración al frenar</option>
+                  <option>Pedal esponjoso</option>
+                  <option>Pierde presión de aire</option>
+                  <option>Patina el clutch</option>
+                  <option>Dificultad para meter velocidades</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="unitType">Tipo de unidad</label>
+                <select id="unitType" name="unitType" required>
+                  <option value="">Selecciona…</option>
+                  <option>Tráiler</option>
+                  <option>Camión</option>
+                  <option>Ligero</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="year">Año</label>
+                <input id="year" name="year" type="number" min="1980" max="2099" placeholder="2018" required />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="details">Detalles (opcional)</label>
+                <textarea id="details" name="details" maxlength="600" placeholder="Ej.: el ruido aparece a baja velocidad, el pedal se hunde, etc."></textarea>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="name">Nombre</label>
+                <input id="name" name="name" required placeholder="Tu nombre" />
+              </div>
+              <div class="field">
+                <label for="phone">WhatsApp</label>
+                <input id="phone" name="phone" type="tel" required placeholder="10 dígitos" pattern="[0-9]{10}" />
+              </div>
+              <div class="field">
+                <label for="email">Correo (opcional)</label>
+                <input id="email" name="email" type="email" placeholder="tucorreo@dominio.com" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" type="submit">Generar diagnóstico</button>
+              <button class="btn ghost" type="reset">Limpiar</button>
+            </div>
+            <input type="hidden" id="lead" name="lead" />
+          </form>
+          <div id="dx-result" class="result hidden" aria-live="polite"></div>
+        </div>
+      </article>
+
+      <!-- AGENDAR -->
+      <article id="route-agendar" class="card reveal hidden" aria-labelledby="tit-ag">
+        <h2 id="tit-ag">Agendar cita</h2>
+        <div class="body">
+          <form id="form-ag" autocomplete="on">
+            <div class="row">
+              <div class="field">
+                <label for="service">Servicio</label>
+                <select id="service" name="service" required>
+                  <option value="">Selecciona…</option>
+                  <option>Revisión de frenos</option>
+                  <option>Cambio de balatas</option>
+                  <option>Revisión de clutch</option>
+                  <option>Reconstrucción de clutch</option>
+                  <option>Diagnóstico de sistema de aire</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="date">Fecha</label>
+                <input id="date" name="date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="time">Hora</label>
+                <input id="time" name="time" type="time" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn alt" type="submit">Confirmar cita</button>
+              <button class="btn ghost" type="button" id="btnToDx">Volver a diagnóstico</button>
+            </div>
+            <input type="hidden" id="ag-lead" name="lead" />
+          </form>
+          <div id="ag-result" class="result hidden" aria-live="polite"></div>
+        </div>
+      </article>
+
+      <!-- FAQ -->
+      <article id="route-faq" class="card reveal hidden" aria-labelledby="tit-fq">
+        <h2 id="tit-fq">Dudas frecuentes</h2>
+        <div class="body">
+          <p class="muted">Busca respuestas sobre clutch, frenos y aire. Próximamente: búsqueda semántica con IA.</p>
+          <div class="row">
+            <div class="field"><input id="faqQuery" placeholder="Ej.: ¿cada cuándo cambio balatas?" /></div>
+            <div class="actions"><button class="btn" id="faqSearch">Buscar</button></div>
+          </div>
+          <div id="faqResults" class="result hidden"></div>
+        </div>
+      </article>
+
+      <!-- SOBRE NOSOTROS -->
+      <article id="route-nosotros" class="card reveal hidden" aria-labelledby="tit-nos">
+        <h2 id="tit-nos">Sobre nosotros</h2>
+        <div class="body">
+          <p class="muted">Somos un taller especializado en <strong>clutch, frenos y sistemas de aire</strong> para transporte pesado y ligero. Trabajamos con estándares de calidad, comunicación clara y <strong>garantía escrita</strong>.</p>
+          <div class="row">
+            <div class="field">
+              <label>¿Por qué elegirnos?</label>
+              <ul class="muted" style="margin:0; padding-left:18px; line-height:1.8">
+                <li><strong>Experiencia</strong> en transporte pesado y ligero.</li>
+                <li><strong>Eficiencia</strong> y puntualidad para reducir tiempos fuera de ruta.</li>
+                <li><strong>Refacciones confiables</strong> y procesos documentados.</li>
+                <li><strong>Mantenimiento preventivo</strong> planificado.</li>
+              </ul>
+            </div>
+            <div class="field">
+              <label>Capacidades & maquinaria</label>
+              <ul class="muted" style="margin:0; padding-left:18px; line-height:1.8">
+                <li>Rectificadora de volantes y platos de clutch.</li>
+                <li>Rectificadora de discos y tambores (tractocamión).</li>
+                <li>Pruebas de sistema de aire.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Ubicación y contacto</label>
+              <p class="muted" style="margin:.2rem 0 0"><strong>Av. Estado de México #164</strong>, Col. Bello Horizonte, C.P. 54948, <strong>Tultitlán, Edomex</strong><br>Tel: <strong>55 7515 4446</strong> · <strong>55 7312 6969</strong><br>Sitio: <strong>cyf-lagger.com.mx</strong> · Correo: <strong>ventas@cyf-lagger.com.mx</strong></p>
+            </div>
+          </div>
+          <div class="gallery" aria-label="Galería (reemplaza las URLs por tus imágenes)">
+            <img src="IMG_URL_1" alt="Taller LAGGER">
+            <img src="IMG_URL_2" alt="Equipo técnico en acción">
+            <img src="IMG_URL_3" alt="Servicios de clutch y frenos">
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Columna lateral -->
+    <aside>
+      <div class="card reveal">
+        <h2 style="padding-bottom:0">Resumen</h2>
+        <div class="body">
+          <div class="muted">Tu sesión</div>
+          <ul id="summary" class="muted" style="line-height:1.8; list-style:none; padding-left:0">
+            <li><strong>Lead:</strong> <span id="s-lead">—</span></li>
+            <li><strong>Servicio sugerido:</strong> <span id="s-service">—</span></li>
+            <li><strong>Fecha/Hora:</strong> <span id="s-dt">—</span></li>
+          </ul>
+          <div class="actions">
+            <button class="btn" id="go-agendar">Agendar ahora</button>
+            <button class="btn ghost" id="go-dx">Nuevo diagnóstico</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FAB móvil -->
+  <div class="fab">
+    <button class="btn" id="fabDx">Diagnóstico</button>
+    <button class="btn ghost" id="fabAg">Agendar</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" style="display:none"></div>
+
+  <footer class="wrap">
+    <small>© LAGGER. Mini web/app para demo de diplomado. <code>v3.0</code></small>
+  </footer>
+
+  <script>
+    const API = "https://script.google.com/macros/s/AKfycbwY3iZBAVPqxucaPnj3qI2q8vj61fxkiifcDwQj3NAEI1KKwdhQiriSfMRsUBe4S081OQ/exec";
+    // Utilidades
+    const $ = s=>document.querySelector(s); const $$ = s=>[...document.querySelectorAll(s)];
+    function toast(msg){ const el=$('#toast'); el.textContent=msg; el.style.display='block'; el.classList.add('show'); setTimeout(()=>{el.classList.remove('show'); el.style.display='none';},2200) }
+
+    // UTM & estado
+    const qs = new URLSearchParams(location.search);
+    const UTM = { utm_source: qs.get('utm_source')||'', utm_campaign: qs.get('utm_campaign')||'' };
+    const state = { lead: qs.get('lead')||localStorage.getItem('lead')||'', serviceSuggested:'', appointment:{date:'',time:'',service:''} };
+    function updateSummary(){ $('#s-lead').textContent = state.lead||'—'; $('#s-service').textContent = state.serviceSuggested||'—'; $('#s-dt').textContent = (state.appointment.date&&state.appointment.time)?`${state.appointment.date} ${state.appointment.time}`:'—'; }
+
+    // Navegación SPA
+    const routes=['#/diagnostico','#/agendar','#/faq','#/nosotros'];
+    function setRoute(hash){ if(!routes.includes(hash)) hash = '#/diagnostico';
+      $$('#route-diagnostico, #route-agendar, #route-faq, #route-nosotros').forEach(el=>el.classList.add('hidden'));
+      $$('.tab').forEach(t=>t.setAttribute('aria-current','false'));
+      if(hash==='#/diagnostico'){ $('#route-diagnostico').classList.remove('hidden'); $$('.tab')[0].setAttribute('aria-current','page'); }
+      if(hash==='#/agendar'){ $('#route-agendar').classList.remove('hidden'); $$('.tab')[1].setAttribute('aria-current','page'); }
+      if(hash==='#/faq'){ $('#route-faq').classList.remove('hidden'); $$('.tab')[2].setAttribute('aria-current','page'); }
+      if(hash==='#/nosotros'){ $('#route-nosotros').classList.remove('hidden'); $$('.tab')[3].setAttribute('aria-current','page'); }
+      location.hash = hash;
+    }
+    $$('.tab').forEach(btn=>btn.addEventListener('click',()=>setRoute(btn.dataset.route)));
+    window.addEventListener('hashchange',()=>setRoute(location.hash));
+
+    // CTA hero + FAB
+    $('#ctaDx')?.addEventListener('click',()=>setRoute('#/diagnostico'));
+    $('#ctaAg')?.addEventListener('click',()=>setRoute('#/agendar'));
+    $('#fabDx')?.addEventListener('click',()=>setRoute('#/diagnostico'));
+    $('#fabAg')?.addEventListener('click',()=>setRoute('#/agendar'));
+
+    // Prefill servicio por query
+    if(qs.get('service')){ $('#service').value = qs.get('service'); state.serviceSuggested = qs.get('service'); }
+
+    // Formularios
+    $('#form-dx').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const payload={ symptom:$('#symptom').value, unitType:$('#unitType').value, year:$('#year').value, details:($('#details').value||'').slice(0,600), name:$('#name').value.slice(0,80), phone:$('#phone').value, email:$('#email').value, lead:state.lead, ...UTM };
+      if(!payload.symptom||!payload.unitType||!payload.year||!payload.name||!payload.phone){ toast('Completa los campos obligatorios.'); return; }
+      const btn = $('#form-dx button[type="submit"]'); btn.disabled=true; btn.textContent='Procesando…';
+      try{
+        if(!state.lead){ const resLead = await fetch(API + "?route=saveLead",{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nombre:payload.name, telefono:payload.phone, correo:payload.email, consentimiento:true, canal_origen:'web', ...UTM})}); const jLead=await resLead.json(); state.lead=jLead.lead_id||''; if(state.lead){ localStorage.setItem('lead',state.lead); $('#lead').value=state.lead; $('#ag-lead').value=state.lead; } }
+        const res = await fetch(API + "?route=diagnose",{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}); const j=await res.json();
+        state.serviceSuggested = j.servicio_sugerido || 'Revisión general';
+        const $r=$('#dx-result');
+        $r.innerHTML = `<div class="row" style="justify-content:space-between; align-items:center">
+          <div>
+            <div class="status ${j.confianza>=0.66?'ok':(j.confianza>=0.33?'warn':'err')}">Confianza: ${(j.confianza*100||70).toFixed(0)}%</div>
+            <h3 style="margin:8px 0 6px">${j.servicio_sugerido || 'Servicio sugerido'}</h3>
+            <p class="muted">Causa probable: <strong>${j.probable_causa || 'Por confirmar en taller'}</strong></p>
+            <p class="muted">Tiempo estimado: ${j.tiempo_est_min||1}–${j.tiempo_est_max||2} h · Costo estimado: $${j.costo_est_min||1500}–$${j.costo_est_max||3500} MXN</p>
+          </div>
+          <div class="actions"><button class="btn alt" id="agendarFromDx">Agendar</button></div>
+        </div>`;
+        $r.classList.remove('hidden');
+        $('#service').value = state.serviceSuggested; updateSummary();
+        $('#agendarFromDx')?.addEventListener('click',()=>setRoute('#/agendar'));
+        toast('Diagnóstico generado.');
+      }catch(err){ console.error(err); toast('No se pudo generar el diagnóstico.'); }
+      finally{ btn.disabled=false; btn.textContent='Generar diagnóstico'; }
+    });
+
+    $('#form-ag').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const payload={ lead_id:state.lead, service:$('#service').value, date:$('#date').value, time:$('#time').value, ...UTM };
+      if(!payload.service||!payload.date||!payload.time){ toast('Completa los campos de cita.'); return; }
+      const btn=$('#form-ag button[type="submit"]'); btn.disabled=true; btn.textContent='Confirmando…';
+      try{
+        const res=await fetch(API + "?route=createBooking",{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}); const j=await res.json();
+        const $r=$('#ag-result'); state.appointment={date:payload.date, time:payload.time, service:payload.service};
+        $r.innerHTML=`<div class="status ok">Cita confirmada</div>
+          <p class="muted">Evento: <strong>${j.eventId || '(pendiente)'}</strong></p>
+          <p class="muted">${payload.date} ${payload.time} · Ubicación: Av. Estado de México #164, Bello Horizonte, Tultitlán, Edomex</p>
+          <div class="actions"><button class="btn ghost" id="copyTicket">Copiar resumen</button></div>`;
+        $r.classList.remove('hidden'); updateSummary();
+        $('#copyTicket')?.addEventListener('click',()=>{ const txt=`Cita LAGGER — ${payload.service} | ${payload.date} ${payload.time} | Av. Estado de México #164, Bello Horizonte, Tultitlán, Edomex`; navigator.clipboard.writeText(txt); toast('Copiado ✅'); });
+        toast('Cita creada con éxito.');
+      }catch(err){ console.error(err); toast('No se pudo crear la cita.'); }
+      finally{ btn.disabled=false; btn.textContent='Confirmar cita'; }
+    });
+
+    $('#btnToDx').addEventListener('click',()=>setRoute('#/diagnostico'));
+    $('#faqSearch').addEventListener('click', async ()=>{ const q=($('#faqQuery').value||'').trim(); const box=$('#faqResults'); if(!q){ box.classList.add('hidden'); toast('Escribe tu duda.'); return; }
+      try{ const answers=[{q:'¿Cada cuándo cambio balatas?', a:'En transporte pesado suele recomendarse cada 20,000–40,000 km según uso y carga. Validar con inspección visual.'},{q:'¿Qué hago si el pedal está esponjoso?', a:'Puede ser aire en el sistema o fuga de líquido. Evita circular y agenda revisión.'}]; box.innerHTML=`<ul>${answers.map(x=>`<li style="margin:8px 0"><strong>${x.q}:</strong> <span class=\"muted\">${x.a}</span></li>`).join('')}</ul>`; box.classList.remove('hidden'); }catch(err){ console.error(err); toast('No se pudo buscar en FAQ.'); }
+    });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((es)=> es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } }), {threshold:.12});
+    $$('.reveal').forEach(el=>io.observe(el));
+
+    // Init
+    window.addEventListener('DOMContentLoaded',()=>{ if(state.lead){ $('#lead').value=state.lead; $('#ag-lead').value=state.lead; }
+      setRoute(location.hash||'#/diagnostico'); updateSummary();
+    });
+  </script>
+</body>
+</html>
